@@ -1,0 +1,1922 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Maison Tavola — Drinks Shopping Study</title>
+
+<style>
+  :root {
+    --ink: #2b2622;
+    --muted: #857c72;
+    --line: #e6e0d6;
+    --bg: #f7f4ee;
+    --card: #ffffff;
+    --accent: #9a6b4f;
+    --accent-dark: #7a513a;
+    --price: #a23c2e;
+    --soft: #faf8f4;
+    --shadow: 0 14px 36px rgba(120, 81, 58, 0.12);
+    --serif: Georgia, "Times New Roman", serif;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+  }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg);
+    color: var(--ink);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  body.locked {
+    overflow: hidden;
+  }
+
+  button {
+    font-family: var(--sans);
+  }
+
+  /* Desktop check */
+  .device-warning {
+    display: none;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding: 32px;
+    text-align: center;
+  }
+
+  .device-warning .box {
+    max-width: 540px;
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 30px;
+    box-shadow: var(--shadow);
+  }
+
+  .device-warning h2 {
+    font-family: var(--serif);
+    font-size: 30px;
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .device-warning p {
+    color: var(--muted);
+  }
+
+  html:not(.phone-allowed) .app, html:not(.phone-allowed) .debug-panel { display: none !important; }
+  html:not(.phone-allowed) .device-warning { display: flex; }
+
+  /* Debug panel */
+  .debug-panel {
+    display: none;
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 400;
+    background: var(--ink);
+    color: #fff;
+    justify-content: center;
+    gap: 0;
+    font-size: 12px;
+  }
+
+  .debug-panel.show {
+    display: flex;
+  }
+
+  .debug-panel span {
+    padding: 8px 14px;
+    color: #cfc7bd;
+    font-size: 11px;
+    align-self: center;
+  }
+
+  .debug-panel button {
+    background: none;
+    border: none;
+    color: #cfc7bd;
+    padding: 9px 18px;
+    font-size: 12px;
+    cursor: pointer;
+    border-bottom: 2px solid transparent;
+  }
+
+  .debug-panel button.active {
+    color: #fff;
+    border-bottom-color: var(--accent);
+    font-weight: 700;
+  }
+
+  .app {
+    min-height: 100vh;
+  }
+
+  /* Start page */
+.start-screen {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  align-items: center;
+  gap: clamp(40px, 5vw, 80px);
+  padding: clamp(40px, 6vh, 80px) clamp(40px, 10vw, 200px);
+}
+
+  .start-copy {
+    max-width: 640px;
+  }
+
+.brand-start {
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.5vw, 42px);
+  font-weight: 600;
+  margin-bottom: 42px;
+  letter-spacing: 0.02em;
+}
+
+  .brand-start small {
+    display: block;
+    font-family: var(--sans);
+    font-size: 10px;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: 2px;
+    font-weight: 500;
+  }
+
+.start-copy h1 {
+  font-family: var(--serif);
+  font-size: clamp(40px, 4vw, 76px);
+  line-height: 1.05;
+  font-weight: 500;
+  margin-bottom: 20px;
+}
+
+.start-copy p {
+  color: var(--muted);
+  max-width: 640px;
+  margin-bottom: 14px;
+  font-size: clamp(15px, 1.2vw, 20px);
+}
+
+  .start-btn {
+    margin-top: 24px;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 999px;
+    padding: 14px 28px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  .start-btn:hover {
+    background: #000;
+  }
+
+.start-visual {
+  max-width: clamp(320px, 30vw, 600px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  overflow: hidden;
+  margin: 0 auto;
+  box-shadow: 0 28px 70px rgba(120, 81, 58, 0.18);
+  background: #fff;
+}
+
+
+  /* Topbar */
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 120;
+    background: rgba(247, 244, 238, 0.96);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: clamp(14px, 2vh, 28px) clamp(24px, 4vw, 80px);
+  }
+
+  .debug-on .topbar {
+    top: 35px;
+  }
+
+  .brand {
+    font-family: var(--serif);
+    font-size: clamp(22px, 2.2vw, 40px);
+    font-weight: 600;
+    letter-spacing: 0.02em;
+  }
+
+  .brand small {
+    display: block;
+    font-family: var(--sans);
+    font-size: clamp(8px, 0.7vw, 12px);
+    letter-spacing: 0.32em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-top: -2px;
+    font-weight: 500;
+  }
+
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+  }
+
+  .cart-status {
+    font-size: clamp(13px, 1.1vw, 20px);
+    color: var(--muted);
+  }
+
+  .cart-status b {
+    color: var(--ink);
+  }
+
+  .checkout-btn {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 30px;
+    padding: clamp(10px, 1vh, 18px) clamp(18px, 2vw, 36px);
+    font-size: clamp(13px, 1vw, 18px);
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.01em;
+  }
+
+  .checkout-btn:hover {
+    background: var(--accent-dark);
+  }
+
+  .checkout-btn:disabled {
+    background: #c9bcb0;
+    cursor: not-allowed;
+  }
+
+  /* Shop intro */
+  .shop-head {
+    padding: clamp(40px, 6vh, 80px) clamp(24px, 4vw, 80px) clamp(16px, 2vh, 32px);
+    text-align: center;
+  }
+
+  .shop-head .eyebrow {
+    font-size: clamp(10px, 0.8vw, 16px);
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--accent);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .shop-head h2 {
+    font-family: var(--serif);
+    font-size: clamp(32px, 4vw, 64px);
+    font-weight: 500;
+    margin-bottom: 10px;
+  }
+
+  .shop-head p {
+    color: var(--muted);
+    font-size: clamp(16px, 1.2vw, 24px);
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  /* Product grid */
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: clamp(20px, 2.5vw, 48px);
+    padding: clamp(24px, 3vh, 48px) clamp(24px, 4vw, 80px) clamp(48px, 8vh, 120px);
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+
+  .card {
+
+    border-radius: clamp(14px, 1.2vw, 24px);
+    min-height: clamp(360px, 30vh, 520px);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+  }
+
+  .card .img {
+    aspect-ratio: 1;
+
+    overflow: hidden;
+    position: relative;
+  }
+
+  .card .img svg {
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .card .img {
+  position: relative;
+  overflow: hidden;
+}
+
+.hover-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 0.25s ease-in-out;
+  pointer-events: none;
+}
+
+.card:hover .hover-img {
+  opacity: 1;
+}
+  .body {
+    padding: clamp(14px, 1.5vh, 24px) clamp(16px, 1.5vw, 28px) clamp(16px, 1.5vh, 24px);
+    gap: clamp(12px, 1.2vh, 20px);
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+  }
+
+  .info-area {
+    min-height: clamp(80px, 8vh, 120px);
+  }
+
+  .name {
+    font-family: var(--serif);
+    font-size: clamp(18px, 1.4vw, 32px);
+    font-weight: 500;
+    line-height: 1.2;
+  }
+
+  .design {
+    font-size: clamp(11px, 0.9vw, 16px);
+    color: var(--muted);
+    margin-top: 3px;
+  }
+
+  .price {
+    color: var(--price);
+    font-weight: 700;
+    font-size: clamp(15px, 1.2vw, 22px);
+    margin-top: 6px;
+  }
+
+  .action-area {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    gap: clamp(10px, 1vw, 20px);
+  }
+
+  .qty {
+    display: flex;
+    align-items: center;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    overflow: hidden;
+    background: #fff;
+  }
+
+  .qty button {
+    width: clamp(30px, 2.5vw, 44px);
+    height: clamp(32px, 2.8vh, 48px);
+    font-size: clamp(17px, 1.4vw, 26px);
+    border: none;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+  }
+
+  .qty button:hover {
+    background: #f2ede5;
+  }
+
+  .qty .count {
+    min-width: 30px;
+    text-align: center;
+    font-weight: 700;
+  font-size: clamp(14px, 1.2vw, 22px);
+  }
+
+  .add {
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 8px;
+    padding: clamp(8px, 0.8vh, 14px) clamp(14px, 1.2vw, 24px);
+    font-size: clamp(13px, 1vw, 18px);
+    font-weight: 600;
+    cursor: pointer;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
+  }
+
+  .add:hover {
+    background: var(--accent-dark);
+  }
+
+  /* Condition 1: No hover */
+  body.cond-no_hover .card:hover {
+    transform: none;
+    box-shadow: none;
+    border-color: var(--line);
+  }
+
+  /* Condition 2: Hover control; information is visible; hover feedback only */
+  body.cond-hover_control .card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--shadow);
+    border-color: #d9cbbb;
+  }
+
+
+
+
+  /* Survey overlay */
+  .overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 500;
+    background: rgba(43, 38, 34, 0.55);
+    display: none;
+    align-items: flex-start;
+    justify-content: center;
+    overflow: auto;
+    padding: 48px 20px;
+  }
+
+  .overlay.open {
+    display: flex;
+  }
+
+  .sheet {
+    background: #fff;
+    border-radius: 18px;
+    max-width: 660px;
+    width: 100%;
+    padding: 40px 44px;
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.16);
+  }
+
+  .sheet h2 {
+    font-family: var(--serif);
+    font-size: 34px;
+    font-weight: 500;
+    margin-bottom: 8px;
+  }
+
+  .sub {
+    color: var(--muted);
+    margin-bottom: 26px;
+  }
+
+  .field {
+    margin-bottom: 26px;
+  }
+
+  .field label.group-title {
+    display: block;
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+
+  .scale-group-label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--accent-dark);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    margin: 14px 0 14px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .scale-item {
+    margin-bottom: 18px;
+  }
+
+  .scale-item p {
+    font-size: 14px;
+    margin-bottom: 8px;
+  }
+
+  .likert {
+    display: flex;
+    gap: 6px;
+  }
+
+  .likert label {
+    flex: 1;
+    text-align: center;
+  }
+
+  .likert input {
+    display: none;
+  }
+
+  .likert label span {
+    display: block;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 8px 0;
+    font-size: 13px;
+    cursor: pointer;
+  }
+
+  .likert input:checked + span {
+    border-color: var(--accent);
+    background: #f6ede7;
+    color: var(--accent-dark);
+    font-weight: 700;
+  }
+
+  .likert-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  .opts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  .opts button {
+    border: 1px solid var(--line);
+    background: #fff;
+    border-radius: 8px;
+    padding: 9px 16px;
+    font-size: 14px;
+    cursor: pointer;
+    color: var(--ink);
+  }
+
+  .opts button.sel {
+    border-color: var(--accent);
+    background: #f6ede7;
+    color: var(--accent-dark);
+    font-weight: 700;
+  }
+
+  .field input[type="number"] {
+    width: 120px;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    padding: 10px 12px;
+    font-size: 15px;
+  }
+
+  .submit {
+    width: 100%;
+    background: var(--ink);
+    color: #fff;
+    border: none;
+    border-radius: 10px;
+    padding: 14px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    margin-top: 8px;
+  }
+
+  .submit:hover {
+    background: #000;
+  }
+
+  .done {
+    text-align: center;
+    padding: 30px 0;
+  }
+
+  .done h2 {
+    margin-bottom: 10px;
+  }
+
+  .done pre {
+    text-align: left;
+    background: #f7f4ee;
+    border-radius: 10px;
+    padding: 16px;
+    font-size: 12px;
+    overflow: auto;
+    margin-top: 18px;
+    max-height: 360px;
+  }
+
+  .download-row {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  .download-row button {
+    flex: 1;
+  }
+
+
+/* Carousel styles for no-hover condition */
+.carousel-container {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.carousel-track {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.carousel-slide {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 0.5s ease-in-out;
+  pointer-events: none;
+}
+
+
+
+.carousel-slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.carousel-main {
+    width:100%;
+    height:100%;
+    object-fit:contain;
+}
+
+.carousel-alt {
+    width:100%;
+    height:100%;
+    object-fit:cover;
+}
+
+.carousel-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  background: rgba(43, 38, 34, 0.7);
+  color: #fff;
+  border: none;
+  border-radius: 50%;
+  width: clamp(32px, 2.5vw, 48px);
+  height: clamp(32px, 2.5vw, 48px);
+  font-size: clamp(18px, 1.5vw, 28px);
+  line-height: 1;
+  cursor: pointer;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.2s ease;
+  padding: 0;
+  backdrop-filter: blur(2px);
+}
+
+.carousel-btn:hover {
+  background: rgba(43, 38, 34, 0.9);
+}
+
+.carousel-btn.prev {
+  left: 8px;
+}
+
+.carousel-btn.next {
+  right: 8px;
+}
+
+.carousel-dots {
+  position: absolute;
+  bottom: 8px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 6px;
+  z-index: 20;
+  background: rgba(255, 255, 255, 0.6);
+  backdrop-filter: blur(2px);
+  padding: 4px 10px;
+  border-radius: 12px;
+}
+
+.carousel-dot {
+  width: clamp(8px, 0.7vw, 14px);
+  height: clamp(8px, 0.7vw, 14px);
+  border-radius: 50%;
+  background: rgba(43, 38, 34, 0.3);
+  transition: background 0.3s ease, transform 0.3s ease;
+  cursor: pointer;
+  border: none;
+  padding: 0;
+}
+
+.carousel-dot.active {
+  background: var(--accent);
+  transform: scale(1.25);
+}
+.carousel-btn,
+.carousel-dots {
+  opacity: 0;
+  pointer-events: none;          /* Prevents accidental clicks while hidden */
+  transition: opacity 0.3s ease; /* Smooth fade in/out */
+}
+
+/* Show controls only when hovering over the product card */
+.card:hover .carousel-btn,
+.card:hover .carousel-dots {
+  opacity: 1;
+  pointer-events: auto;          /* Restores clickability */
+}
+
+/* ── Premium crossfade hover (Apple/Nike-style) ────────────────────── */
+.card-image-wrap {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  aspect-ratio: 1;
+  background: transparent;
+}
+.card-image-wrap .img-base {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;   /* first image */
+}
+
+.card-image-wrap .img-hover {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;     /* hovered image */
+}
+.img-base {
+  z-index: 1;
+  transition: opacity .5s ease, transform .6s cubic-bezier(.4,0,.2,1);
+}
+.img-hover {
+  z-index: 2;
+  opacity: 0;
+  transform: scale(1.045);
+  transition: opacity .5s ease, transform .6s cubic-bezier(.4,0,.2,1);
+}
+.card-image-wrap.show-alternate .img-base { opacity: 0; transform: scale(1.015); }
+.card-image-wrap.show-alternate .img-hover { opacity: 1; transform: scale(1); }
+
+/* Subtle lift on the whole card — reinforces the hover state */
+.card { transition: transform .35s ease, box-shadow .35s ease; }
+.card:hover { transform: translateY(-5px); box-shadow: 0 16px 32px rgba(20,20,20,0.10); }
+
+.main-photo {
+  width: 500px;
+  height: 500px;
+  margin: 0 auto;
+  border-radius: 50%;
+  overflow: hidden;
+}
+
+.main-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.start-screen { grid-template-columns: 1fr; gap: 24px; padding: 28px 20px; min-height: 100svh; }
+.brand-start { margin-bottom: 20px; }
+.main-photo { width: min(100%, 320px); height: auto; aspect-ratio: 1; }
+.topbar { padding: 10px 14px; flex-wrap: wrap; gap: 8px; }
+.topbar-right { flex-wrap: wrap; }
+.shop-head { padding-inline: 16px; }
+.grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 12px 12px 44px; }
+.card { min-height: 0; }
+.card .body { padding: 10px; gap: 8px; }
+.card .info-area { min-height: 0; }
+.card .action-area { flex-wrap: wrap; gap: 6px; }
+.card .qty button, .card .add, .carousel-btn { min-width: 36px; min-height: 36px; }
+.card-image-wrap { display: block; width: 100%; border: 0; padding: 0; }
+.overlay { padding: 12px; }
+.sheet { min-width: 0; padding: 21px 14px; }
+.likert { gap: 4px; }
+.likert label { min-width: 0; }
+.done [hidden] { display: none !important; }
+@media (max-width: 355px) { .grid { grid-template-columns: 1fr; } }
+</style>
+</head>
+
+<body class="locked cond-no_hover">
+
+<div class="device-warning">
+  <div class="box">
+    <h2>Please use a smartphone</h2>
+    <p>Open this same link in your phone’s browser to continue.</p>
+  </div>
+</div>
+
+<div class="debug-panel" id="debugPanel">
+  <span>Researcher preview</span>
+  <button data-cond="no_hover" onclick="setCondition('no_hover')">Group 1 · No hover</button>
+  <button data-cond="hover_control" onclick="setCondition('hover_control')">Group 2 · Hover control</button>
+</div>
+
+<div class="app">
+  <section class="start-screen" id="startScreen">
+    <div class="start-copy">
+      <div class="brand-start">Maison&nbsp;Tavola<small>Artisan Drinks</small></div>
+      <h1>Explore drinks for your taste.</h1>
+      <p>Imagine that you are shopping online for drinks.</p>
+      <p>Browse the collection as you normally would, and add any designs you would genuinely consider buying to your cart. You may choose as many or as few items as you like.</p>
+      <p>There is a $25 budget.</p>
+      <button class="start-btn" onclick="startShopping()">Start shopping</button>
+    </div>
+    <div class="main-photo">
+      <img src="pexels-davincidelasfotos-34328706.jpg" width="300" height="400">
+    </div>
+  </section>
+
+  <section id="shopScreen" style="display:none;">
+    <div class="topbar">
+      <div class="brand">Maison&nbsp;Tavola<small>Artisan Drinks</small></div>
+      <div class="topbar-right">
+        <span class="cart-status">Cart <b id="cartCount">0</b> · <span id="cartTotal">$0.00 / $25.00</span></span>
+        <span id="budgetNote" style="display:none; color:#b23d3d; font-size:13px; margin-left:10px;">$25 budget limit reached</span>
+        <button class="checkout-btn" id="checkoutBtn" onclick="checkout()">Proceed to checkout →</button>
+      </div>
+    </div>
+
+    <div class="shop-head">
+      <div class="eyebrow">The Collection</div>
+      <h2>Browse the full range</h2>
+      <p>All drinks are priced at $2.50. Add any drinks you would like to purchase.</p>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </section>
+</div>
+
+<div class="overlay" id="overlay">
+  <div class="sheet" id="sheet"></div>
+</div>
+
+<script>
+const phoneAllowed = navigator.maxTouchPoints > 0 &&
+  (navigator.userAgentData?.mobile === true || /iPhone|iPod|Android.*Mobile|Windows Phone/i.test(navigator.userAgent))
+  && !/iPad|Tablet/i.test(navigator.userAgent);
+document.documentElement.classList.toggle("phone-allowed", phoneAllowed);
+
+  function closeOverlayAndKeepCart() {
+  document.getElementById("overlay").classList.remove("open");
+  // No data is saved or cleared
+  logEvent("back_button_pressed", {});
+}
+/* =========================================================
+   1. CONDITION ASSIGNMENT
+   ========================================================= */
+let firstSelectionTime = null;
+let selectionChanges = 0;
+const CONDITIONS = ["no_hover", "hover_control"];
+const urlParams = new URLSearchParams(window.location.search);
+const urlCondition = urlParams.get("condition");
+const debugMode = urlParams.get("debug") === "1";
+const prolificPid = urlParams.get("PROLIFIC_PID") || null;
+const studyId = urlParams.get("STUDY_ID") || null;
+const sessionId = urlParams.get("SESSION_ID") || null;
+const PROLIFIC_COMPLETION_URL = "https://app.prolific.com/submissions/complete?cc=C14KFN3H";
+
+let condition = debugMode && CONDITIONS.includes(urlCondition)
+  ? urlCondition
+  : CONDITIONS[Math.floor(Math.random() * CONDITIONS.length)];
+
+if (debugMode) {
+  document.getElementById("debugPanel").classList.add("show");
+  document.body.classList.add("debug-on");
+}
+
+function applyConditionClass() {
+  CONDITIONS.forEach(c => document.body.classList.remove("cond-" + c));
+  document.body.classList.add("cond-" + condition);
+
+  document.querySelectorAll("#debugPanel button").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.cond === condition);
+  });
+}
+
+function setCondition(c) {
+  condition = c;
+  applyConditionClass();
+  logEvent("condition_changed_debug", { condition });
+}
+
+applyConditionClass();
+
+/* =========================================================
+   2. PRODUCT STIMULI
+   8 families × 6 variants = 48 products
+   ========================================================= */
+
+const PRICE = 2.5;
+
+const families = [
+  {
+    family_id: "F1",
+    family_name: "Straw Loop Oval",
+    description: "Store anywhere. Chill to enjoy.",
+    shape: "oval",
+    colors: [
+      ["Blackberry Vanilla", "#d8bd8a", "#b89055", "#f0dfbc"],
+      ["Classic Grape", "#e7a185", "#c8735b", "#f6d8c9"],
+      ["Classic Root Bear", "#8aa6bd", "#5f7f99", "#d7e4ec"],
+      ["Cream Soda", "#eee7d8", "#cfc4b0", "#faf6ed"],
+      ["Crisp Apple", "#a6b89b", "#748767", "#e2eadb"],
+      ["Cherry Cola", "#c77a55", "#9b5638", "#f0c9b8"]
+    ],
+    motif: "loopOval"
+  },
+  {
+    family_id: "F2",
+    family_name: "Straw Loop Round",
+    description: "Store anywhere. Chill to enjoy.",
+    shape: "round",
+    colors: [
+      ["Citrus Rush", "#d7bb83", "#a98248", "#f2dfb7"],
+      ["Classic Grape", "#507ca5", "#24527a", "#d9e6f0"],
+      ["Classic Root Bear", "#dfcda9", "#b7a17b", "#f6eddc"],
+      ["Cream Soda", "#d9a8a0", "#a66f69", "#f1d4cf"],
+      ["Crisp Apple", "#9aa57b", "#687348", "#e2e5ce"],
+      ["Ginger Ale", "#8f8c84", "#5c5850", "#dedbd2"]
+    ],
+    motif: "loopRound"
+  },
+  {
+    family_id: "F3",
+    family_name: "Rustic Ring Weave",
+    description: "Store anywhere. Chill to enjoy.",
+    shape: "round",
+    colors: [
+      ["Lemon Lime", "#cba66b", "#8f6a3c", "#ead8b9"],
+      ["Pineapple Paradise", "#bd8649", "#78491f", "#e8c795"],
+      ["Raspberry Sherbet", "#d8c7a3", "#a08d68", "#efe6d1"],
+      ["Shirley Temple", "#aaa59b", "#777067", "#e1ded6"],
+      ["Strawberry Vanilla", "#a8a178", "#657348", "#e7e2bf"],
+      ["Vintage Cola", "#9a5c35", "#63351d", "#d5a077"]
+    ],
+    motif: "rusticRing"
+  }
+
+];
+const descriptions =[];
+const products = [];
+families.forEach(f => {
+  f.colors.forEach((colorSet, variantIndex) => {
+    const productNumber = products.length + 1;
+    products.push({
+      product_id: "P" + String(productNumber).padStart(2, "0"),
+      display_name: colorSet[0],
+      design_label: "Design " + String(productNumber).padStart(2, "0"),
+      desc: f.description,
+      family_id: f.family_id,
+      family_name: f.family_name,
+      variant_name: colorSet[0],
+      shape: f.shape,
+      motif: f.motif,
+      colors: colorSet.slice(1),
+      original_index: productNumber
+    });
+  });
+});
+
+/* Balanced randomization:
+   Each block of 8 products contains one product from each family.
+*/
+function seededRandom(seedString) {
+  let seed = 0;
+  for (let i = 0; i < seedString.length; i++) {
+    seed = (seed * 31 + seedString.charCodeAt(i)) >>> 0;
+  }
+  return function() {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+}
+
+const participantId = "pid_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+const rand = seededRandom(participantId);
+
+function shuffle(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(rand() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function balancedOrder(products) {
+    const byFamily = {};
+
+    products.forEach(p => {
+        if (!byFamily[p.family_id]) byFamily[p.family_id] = [];
+        byFamily[p.family_id].push(p);
+    });
+
+    Object.keys(byFamily).forEach(fid => {
+        byFamily[fid] = shuffle(byFamily[fid]);
+    });
+
+    const ordered = [];
+
+    let remaining = true;
+
+    while (remaining) {
+        remaining = false;
+
+        shuffle(Object.keys(byFamily)).forEach(fid => {
+            if (byFamily[fid].length) {
+                ordered.push(byFamily[fid].shift());
+                remaining = true;
+            }
+        });
+    }
+
+    return ordered.map((p, i) => ({
+        ...p,
+        display_position: i + 1
+    }));
+}
+
+const orderedProducts = balancedOrder(products);
+
+/* =========================================================
+   4. STATE AND LOGGING
+   ========================================================= */
+
+const startTime = Date.now();
+let shoppingStartTime = null;
+
+const cart = {};
+const hoverStart = {};
+const hoverSummary = {};
+const viewSummary = {};
+
+const dataLog = {
+  participant_id: participantId,
+  condition_initial: condition,
+  prolific_pid: prolificPid,
+  study_id: studyId,
+  session_id: sessionId,
+  events: [],
+  user_agent: navigator.userAgent,
+  screen_width: window.innerWidth,
+  screen_height: window.innerHeight
+};
+
+const behavior = {
+  max_scroll_y: 0,
+  max_scroll_ratio: 0,
+  scroll_events: 0,
+  reveal_count: 0
+};
+
+function nowMs() {
+  return Date.now() - startTime;
+}
+
+function logEvent(type, details = {}) {
+  dataLog.events.push({
+    t_ms: nowMs(),
+    type,
+    condition,
+    ...details
+  });
+}
+
+logEvent("page_loaded", { participant_id: participantId });
+
+/* =========================================================
+   5. RENDERING
+   ========================================================= */
+
+const showPlaceholder = condition === 'hover_control';
+function renderGrid() {
+  const grid = document.getElementById("grid");
+  grid.innerHTML = "";
+
+  orderedProducts.forEach((p, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.tabIndex = 0;
+    card.dataset.productId = p.product_id;
+    card.dataset.position = p.display_position;
+    card.dataset.familyId = p.family_id;
+
+    card.innerHTML = `
+      <div class="img">
+        ${condition === 'no_hover' 
+  ? `<div class="carousel-container" data-product-id="${p.product_id}" data-current="0">
+      <div class="carousel-track">
+        <div class="carousel-slide active">
+            <img class="carousel-main"
+                src="base-${p.product_id}.jpg">
+        </div>
+
+        <div class="carousel-slide">
+            <img class="carousel-alt"
+                src="alternate-${p.product_id}.jpg">
+        </div>
+      </div>
+      <button class="carousel-btn prev" type="button" aria-label="Previous" onclick="event.stopPropagation(); changeSlide(this, -1)">‹</button>
+      <button class="carousel-btn next" type="button" aria-label="Next" onclick="event.stopPropagation(); changeSlide(this, 1)">›</button>
+      <div class="carousel-dots">
+        <span class="carousel-dot active" data-index="0" role="button" tabindex="0" onclick="event.stopPropagation(); goToSlide(this.closest('.carousel-container'), 0)"></span>
+        <span class="carousel-dot" data-index="1" role="button" tabindex="0" onclick="event.stopPropagation(); goToSlide(this.closest('.carousel-container'), 1)"></span>
+      </div>
+    </div>` 
+  : `<button type="button" class="card-image-wrap" aria-label="View alternate image of ${p.display_name}" aria-pressed="false">
+      <img class="img-base" src="base-${p.product_id}.jpg" alt="${p.display_name}">
+      <img class="img-hover" data-src="alternate-${p.product_id}.jpg" alt="${p.display_name} - alternate view">
+    </button>`
+}
+      </div>
+      <div class="body">
+        <div class="info-area">
+          <div class="info-content">
+            <div class="name">${p.display_name}</div>
+            <div class="design">${p.desc}</div>
+            <div class="price">$${PRICE.toFixed(2)}</div>
+          </div>
+        </div>
+        <div class="action-area">
+          <div class="qty">
+            <button type="button" aria-label="Decrease quantity" onclick="changeQty('${p.product_id}', -1)">−</button>
+            <span class="count" id="count_${p.product_id}">0</span>
+            <button type="button" aria-label="Increase quantity" onclick="changeQty('${p.product_id}', 1)">+</button>
+          </div>
+          <button class="add" type="button" onclick="changeQty('${p.product_id}', 1)">Add</button>
+        </div>
+      </div>
+    `;
+
+    const imageToggle = card.querySelector(".card-image-wrap");
+    imageToggle?.addEventListener("click", () => {
+      const image = imageToggle.querySelector(".img-hover");
+      if (image.dataset.src) {
+        image.src = image.dataset.src;
+        delete image.dataset.src;
+      }
+      const active = imageToggle.classList.toggle("show-alternate");
+      imageToggle.setAttribute("aria-pressed", String(active));
+      logEvent("image_toggle", { product_id: p.product_id, alternate: active });
+    });
+    grid.appendChild(card);
+  });
+
+  setupViewObserver();
+}
+
+function attachHoverLogging(card, product) {
+  card.addEventListener("mouseenter", () => {
+    hoverStart[product.product_id] = Date.now();
+
+    if (!hoverSummary[product.product_id]) {
+      hoverSummary[product.product_id] = {
+        product_id: product.product_id,
+        display_position: product.display_position,
+        family_id: product.family_id,
+        hover_count: 0,
+        hover_ms: 0,
+        reveal_count: 0
+      };
+    }
+
+    hoverSummary[product.product_id].hover_count += 1;
+    logEvent("hover_start", {
+      product_id: product.product_id,
+      display_position: product.display_position,
+      family_id: product.family_id
+    });
+  });
+
+  card.addEventListener("mouseleave", () => {
+    const start = hoverStart[product.product_id];
+    if (start) {
+      const duration = Date.now() - start;
+      hoverSummary[product.product_id].hover_ms += duration;
+      delete hoverStart[product.product_id];
+
+      logEvent("hover_end", {
+        product_id: product.product_id,
+        display_position: product.display_position,
+        family_id: product.family_id,
+        hover_duration_ms: duration,
+        information_revealed: false
+      });
+    }
+  });
+}
+
+let observer = null;
+
+function setupViewObserver() {
+  if (observer) observer.disconnect();
+
+  observer = new IntersectionObserver(entries => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const productId = entry.target.dataset.productId;
+        const product = orderedProducts.find(p => p.product_id === productId);
+
+        if (!viewSummary[productId]) {
+          viewSummary[productId] = {
+            product_id: productId,
+            display_position: product.display_position,
+            family_id: product.family_id,
+            first_view_ms: nowMs(),
+            view_count: 0
+          };
+        }
+
+        viewSummary[productId].view_count += 1;
+
+        logEvent("product_view", {
+          product_id: productId,
+          display_position: product.display_position,
+          family_id: product.family_id,
+          intersection_ratio: Number(entry.intersectionRatio.toFixed(3))
+        });
+      }
+    });
+  }, { threshold: 0.55 });
+
+  document.querySelectorAll(".card").forEach(card => observer.observe(card));
+}
+
+/* =========================================================
+   6. CART
+   ========================================================= */
+
+function productById(productId) {
+  return orderedProducts.find(p => p.product_id === productId);
+}
+const BUDGET_LIMIT = 25;
+
+function changeQty(productId, delta) {
+  const product = productById(productId);
+  const oldQty = cart[productId] || 0;
+  const newQty = Math.max(0, oldQty + delta);
+  if (firstSelectionTime === null && delta > 0)
+    firstSelectionTime = Date.now() - shoppingStartTime;
+
+  selectionChanges++;
+
+  if (delta > 0) {
+    const currentTotal = getTotalItems() * PRICE;
+    if (currentTotal + PRICE > BUDGET_LIMIT) {
+      logEvent("budget_limit_blocked", {
+        product_id: productId,
+        attempted_total: currentTotal + PRICE,
+        budget_limit: BUDGET_LIMIT
+      });
+      const note = document.getElementById("budgetNote");
+      if (note) {
+        note.style.display = "block";
+        note.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+      return;
+    }
+  }
+  if (newQty === 0) {
+    delete cart[productId];
+  } else {
+    cart[productId] = newQty;
+  }
+
+  const countEl = document.getElementById("count_" + productId);
+  if (countEl) countEl.textContent = cart[productId] || 0;
+
+  updateCartUI();
+
+  logEvent("cart_update", {
+    product_id: productId,
+    display_position: product.display_position,
+    family_id: product.family_id,
+    delta,
+    old_qty: oldQty,
+    new_qty: newQty,
+    total_items: getTotalItems(),
+    unique_designs: Object.keys(cart).length
+  });
+}
+
+function getTotalItems() {
+  return Object.values(cart).reduce((a, b) => a + b, 0);
+}
+
+function updateCartUI() {
+  const total = getTotalItems();
+  const spend = total * PRICE;
+  document.getElementById("cartCount").textContent = total;
+  document.getElementById("cartTotal").textContent = "$" + spend.toFixed(2) + " / $" + BUDGET_LIMIT + ".00";
+  document.getElementById("checkoutBtn").disabled = false;
+
+  const note = document.getElementById("budgetNote");
+  if (note && spend < BUDGET_LIMIT) note.style.display = "none";
+}
+
+/* =========================================================
+   7. SCROLL LOGGING
+   ========================================================= */
+
+let lastScrollLog = 0;
+
+window.addEventListener("scroll", () => {
+  if (!shoppingStartTime) return;
+
+  behavior.scroll_events += 1;
+  behavior.max_scroll_y = Math.max(behavior.max_scroll_y, Math.round(window.scrollY));
+
+  const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+  behavior.max_scroll_ratio = docHeight > 0
+    ? Math.max(behavior.max_scroll_ratio, Number((window.scrollY / docHeight).toFixed(4)))
+    : 0;
+
+  if (Date.now() - lastScrollLog > 600) {
+    logEvent("scroll", {
+      scroll_y: Math.round(window.scrollY),
+      scroll_ratio: behavior.max_scroll_ratio
+    });
+    lastScrollLog = Date.now();
+  }
+}, { passive: true });
+
+/* =========================================================
+   8. START SHOPPING
+   ========================================================= */
+
+function startShopping() {
+  if (!phoneAllowed) return;
+  shoppingStartTime = Date.now();
+  document.body.classList.remove("locked");
+  document.getElementById("startScreen").style.display = "none";
+  document.getElementById("shopScreen").style.display = "block";
+  renderGrid();
+  updateCartUI();
+  logEvent("shopping_started", {
+    participant_id: participantId,
+    assigned_condition: condition
+  });
+  window.scrollTo(0, 0);
+}
+
+/* =========================================================
+   9. SURVEY ITEMS
+   ========================================================= */
+
+const survey = {
+  scale: {},
+  mcheck: {},
+  gender: null,
+  age: null
+};
+
+const scaleItems = [
+
+{
+key:"flu1",
+text:"It was easy to view the different product designs."
+},
+
+{
+key:"flu2",
+text:"Browsing the products felt smooth and effortless."
+},
+
+{
+key:"exp1",
+text:"Browsing this store made me feel curious about what I might find."
+},
+
+{
+key:"exp2",
+text:"I felt like I was actively exploring the collection."
+},
+
+{
+key:"ctrl1",
+text:"I felt in control of how I viewed the product information."
+},
+
+{
+key:"ctrl2",
+text:"I felt that I was guiding my own browsing experience."
+}
+];
+
+const evaluation_survey = [
+{
+key:"enj1",
+text:"I enjoyed the experience of browsing this store."
+},
+
+{
+key:"enj2",
+text:"Browsing the products was a pleasant experience."
+},
+
+{
+key:"app1",
+text:"The drinks in this store seemed appealing to me."
+},
+
+{
+key:"app2",
+text:"Overall, I had a positive impression of the products."
+},
+{
+key:"mc1",
+text:"Product details appeared after I moved my cursor over a product."
+},
+
+{
+key:"mc2",
+text:"Product details were visible without any extra action."
+},
+
+{
+key:"mc3",
+text:"Seeing a product's details required me to interact with the page."
+}
+];
+
+function checkout() {
+  const overlay = document.getElementById("overlay");
+  const sheet = document.getElementById("sheet");
+
+  const total = getTotalItems();
+
+  let scaleHtml = "";
+  let lastDim = null;
+
+  const dimTitles = {
+    explorative_mindset: "Shopping experience",
+    information_agency: "Viewing product information"
+  };
+
+  scaleItems.forEach((item, i) => {
+    if (item.dim !== lastDim) {
+      scaleHtml += `<div class="scale-group-label">Your Opinion</div>`;
+      lastDim = item.dim;
+    }
+
+    let options = "";
+    for (let v = 1; v <= 7; v++) {
+      options += `
+        <label>
+          <input type="radio" name="s_${item.key}" value="${v}" onchange="survey.scale['${item.key}']=${v}">
+          <span>${v}</span>
+        </label>
+      `;
+    }
+
+    scaleHtml += `
+      <div class="scale-item">
+        <p>${item.text}</p>
+        <div class="likert">${options}</div>
+        <div class="likert-ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+      </div>
+    `;
+  });
+
+  let mcheckHtml = `<div class="scale-group-label">Thinking back on the website</div>`;
+
+  evaluation_survey.forEach(item => {
+    let options = "";
+    for (let v = 1; v <= 7; v++) {
+      options += `
+        <label>
+          <input type="radio" name="m_${item.key}" value="${v}" onchange="survey.mcheck['${item.key}']=${v}">
+          <span>${v}</span>
+        </label>
+      `;
+    }
+
+    mcheckHtml += `
+      <div class="scale-item">
+        <p>${item.text}</p>
+        <div class="likert">${options}</div>
+        <div class="likert-ends"><span>Strongly disagree</span><span>Strongly agree</span></div>
+      </div>
+    `;
+  });
+
+  sheet.innerHTML = `
+    <h2>Before you go</h2>
+    <p class="sub">You added ${total} drinks${total !== 1 ? "s" : ""} to your cart. Please answer a few questions to complete your visit.</p>
+    <div id="formError" style="color: #a23c2e; background: #fbe9e7; padding: 12px 16px; border-radius: 8px; margin-bottom: 16px; display: none; font-weight: 500;"></div>
+    <div class="field">
+      ${scaleHtml}
+    </div>
+
+    <div class="field">
+      ${mcheckHtml}
+    </div>
+
+    <div class="field">
+      <label class="group-title">What is your gender?</label>
+      <div class="opts">
+        <button type="button" onclick="pickGender('Female', this)">Female</button>
+        <button type="button" onclick="pickGender('Male', this)">Male</button>
+        <button type="button" onclick="pickGender('Non-binary', this)">Non-binary</button>
+        <button type="button" onclick="pickGender('Prefer not to say', this)">Prefer not to say</button>
+      </div>
+    </div>
+
+    <div class="field">
+      <label class="group-title">What is your age?</label>
+      <input type="number" min="18" max="99" id="ageInput" placeholder="Years" oninput="survey.age=this.value">
+    </div>
+
+    <button class="submit" type="button" onclick="submitSurvey()">Complete visit</button>
+    <button class="submit back-btn" type="button" onclick="closeOverlayAndKeepCart()">← Back to shopping</button>
+  `;
+
+  overlay.classList.add("open");
+  logEvent("checkout_opened", { total_items: total });
+}
+
+function pickGender(value, btn) {
+  survey.gender = value;
+  btn.parentElement.querySelectorAll("button").forEach(b => b.classList.remove("sel"));
+  btn.classList.add("sel");
+}
+
+/* =========================================================
+   10. DATA COMPUTATION AND EXPORT
+   ========================================================= */
+
+function mean(arr) {
+  return arr.length ? Number((arr.reduce((a, b) => a + b, 0) / arr.length).toFixed(2)) : null;
+}
+
+function computeData() {
+  const selected = Object.entries(cart).map(([productId, qty]) => {
+    const p = productById(productId);
+    return {
+      product_id: productId,
+      quantity: qty,
+      display_position: p.display_position,
+      original_index: p.original_index,
+      family_id: p.family_id,
+      family_name: p.family_name,
+      variant_name: p.variant_name,
+      price: PRICE
+    };
+  }).sort((a, b) => a.display_position - b.display_position);
+
+  const totalItems = getTotalItems();
+  const uniqueDesigns = selected.length;
+  const uniqueFamilies = new Set(selected.map(x => x.family_id)).size;
+  const repeatedUnits = totalItems - uniqueDesigns;
+
+  const selectedPositionsUnitWeighted = [];
+  selected.forEach(x => {
+    for (let i = 0; i < x.quantity; i++) selectedPositionsUnitWeighted.push(x.display_position);
+  });
+
+  const selectedPositionsUnique = selected.map(x => x.display_position);
+
+  const dimVals = {};
+  scaleItems.forEach(item => {
+    if (!dimVals[item.dim]) dimVals[item.dim] = [];
+    if (survey.scale[item.key] != null) dimVals[item.dim].push(Number(survey.scale[item.key]));
+  });
+
+  const totalHoverMs = Object.values(hoverSummary).reduce((s, h) => s + h.hover_ms, 0);
+  const totalHoverCount = Object.values(hoverSummary).reduce((s, h) => s + h.hover_count, 0);
+  const uniqueHoveredProducts = Object.keys(hoverSummary).length;
+  const uniqueViewedProducts = Object.keys(viewSummary).length;
+
+  return {
+    participant_id: participantId,
+    condition,
+    prolific_pid: prolificPid,
+    study_id: studyId,
+    session_id: sessionId,
+    
+    flu1: survey.scale.flu1 ?? null,
+    flu2: survey.scale.flu2 ?? null,
+    exp1: survey.scale.exp1 ?? null,
+    exp2: survey.scale.exp2 ?? null,
+    ctrl1: survey.scale.ctrl1 ?? null,
+    ctrl2: survey.scale.ctrl2 ?? null,
+    enj1: survey.mcheck.enj1 ?? null,
+    enj2: survey.mcheck.enj2 ?? null,
+    app1: survey.mcheck.app1 ?? null,
+    app2: survey.mcheck.app2 ?? null,
+    mc1: survey.mcheck.mc1 ?? null,
+    mc2: survey.mcheck.mc2 ?? null,
+    mc3: survey.mcheck.mc3 ?? null,
+
+    time_to_first_selection_ms: firstSelectionTime,
+
+    selection_changes: selectionChanges,      
+
+    DV_total_items: totalItems,
+    DV_variety_index: uniqueDesigns,
+    DV_repeated_units: repeatedUnits,
+
+    behavior_scroll_px: behavior.max_scroll_y,
+    behavior_scroll_ratio: behavior.max_scroll_ratio,
+    behavior_scroll_events: behavior.scroll_events,
+    behavior_unique_product_views: uniqueViewedProducts,
+    behavior_unique_hovered_products: uniqueHoveredProducts,
+    behavior_total_hover_count: totalHoverCount,
+    behavior_total_hover_ms: Math.round(totalHoverMs),
+
+    
+
+    demo_gender: survey.gender,
+    demo_age: survey.age ? Number(survey.age) : null,
+
+    selected_products: selected,
+    cart_raw: { ...cart },
+
+
+
+    view_summary: viewSummary,
+
+    shopping_time_sec: shoppingStartTime ? Math.round((Date.now() - shoppingStartTime) / 1000) : null,
+    total_time_sec: Math.round((Date.now() - startTime) / 1000),
+    event_count: dataLog.events.length,
+    finished_at_iso: new Date().toISOString(),
+
+    product_order: orderedProducts.map(p => ({
+      product_id: p.product_id,
+      display_position: p.display_position,
+      family_id: p.family_id,
+      family_name: p.family_name,
+      variant_name: p.variant_name
+    })),
+
+    raw_events: dataLog.events
+  };
+}
+const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx6Tr3Hd1byAw4-2oyq551Qs_HLA9UNt0i6e4LhenjRLrOCWB8QpJNftUksA_SgUn0/exec";
+let saving = false;
+
+function sheetPayload(d) {
+  const answerKeys = [...scaleItems, ...evaluation_survey].map(item => item.key);
+  const answers = Object.fromEntries(answerKeys.map(key => [key, d[key]]));
+  const isProlific = [prolificPid, studyId, sessionId].every(value => /^[a-f0-9]{24}$/i.test(value || ""));
+  const test = debugMode || !isProlific;
+  return {
+    ...d,
+    participant_id: test ? "pid_TEST_MOBILE_" + d.participant_id.slice(4) : d.participant_id,
+    source: "maison_tavola_mobile",
+    test,
+    price: PRICE, budget: 25,
+    total_items: d.DV_total_items,
+    unique_products: d.DV_variety_index,
+    total_spend: d.DV_total_items * PRICE,
+    first_selection_ms: d.time_to_first_selection_ms,
+    elapsed_from_shopping_start_sec: d.shopping_time_sec,
+    scroll_events: d.behavior_scroll_events,
+    max_scroll_ratio: d.behavior_scroll_ratio,
+    gender: d.demo_gender,
+    age: d.demo_age,
+    answers,
+    events: d.raw_events,
+    finished_at: d.finished_at_iso,
+  };
+}
+
+async function sendToGoogleSheet(data) {
+  if (saving) return;
+  saving = true;
+  const status = document.getElementById("saveStatus");
+  const retry = document.getElementById("retrySave");
+  const finishLink = document.getElementById("prolificReturn");
+  retry.hidden = true;
+  status.textContent = "Saving your responses…";
+  try {
+    const response = await fetch(GOOGLE_SCRIPT_URL, {
+      method: "POST",
+      body: new URLSearchParams({ payload: JSON.stringify(data) }),
+      signal: AbortSignal.timeout(20000),
+    });
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const reply = await response.json();
+    if (reply.ok !== true || reply.participant_id !== data.participant_id) throw new Error("Save not confirmed");
+    status.textContent = "Your responses have been saved.";
+    if (!data.test) {
+      finishLink.hidden = false;
+      window.location.assign(PROLIFIC_COMPLETION_URL);
+    }
+  } catch (error) {
+    console.error("Submission was not confirmed", error);
+    status.textContent = "We couldn’t confirm that your responses were saved. Please keep this page open and try again.";
+    retry.hidden = false;
+  } finally {
+    saving = false;
+  }
+}
+function submitSurvey() {
+const errorDiv = document.getElementById('formError');
+
+    // Clear any previous error
+    if (errorDiv) errorDiv.style.display = 'none';
+
+    // 1. Check main survey scales
+    for (const item of scaleItems) {
+      if (survey.scale[item.key] == null || survey.scale[item.key] === '') {
+        if (errorDiv) {
+          errorDiv.textContent = 'Please answer all questions about your shopping experience before submitting.';
+          errorDiv.style.display = 'block';
+          errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+    }
+
+    // 2. Check manipulation checks
+    for (const item of evaluation_survey) {
+      if (survey.mcheck[item.key] == null || survey.mcheck[item.key] === '') {
+        if (errorDiv) {
+          errorDiv.textContent = 'Please answer all questions about the website before submitting.';
+          errorDiv.style.display = 'block';
+          errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        return;
+      }
+    }
+
+    // 3. Check gender
+    if (!survey.gender) {
+      if (errorDiv) {
+        errorDiv.textContent = 'Please select your gender.';
+        errorDiv.style.display = 'block';
+        errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+
+    // 4. Check age
+    const ageInput = document.getElementById('ageInput');
+    const ageVal = ageInput ? parseInt(ageInput.value) : null;
+    if (!ageVal || ageVal < 18 || ageVal > 99) {
+      if (errorDiv) {
+        errorDiv.textContent = 'Please enter a valid age (18 to 99).';
+        errorDiv.style.display = 'block';
+        errorDiv.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      }
+      return;
+    }
+  if (!phoneAllowed || window._lastData) return;
+  logEvent("survey_submitted");
+  const d = computeData();
+  const data = sheetPayload(d);
+  window._lastData = d;
+  document.getElementById("sheet").innerHTML = `
+    <div class="done">
+      <h2>Thank you</h2>
+      <p class="sub" id="saveStatus" role="status"></p>
+      <button class="submit" type="button" id="retrySave" hidden>Try again</button>
+      <a class="submit" id="prolificReturn" href="${PROLIFIC_COMPLETION_URL}" hidden>Return to Prolific</a>
+    </div>
+  `;
+  document.getElementById("retrySave").onclick = () => sendToGoogleSheet(data);
+  void sendToGoogleSheet(data);
+}
+/*<div class="download-row">
+        <button class="submit" type="button" onclick="downloadJSON()">Download JSON</button>
+        <button class="submit" type="button" onclick="downloadCSV()">Download CSV</button>
+      </div>*/
+
+function escapeHtml(str) {
+  return str.replace(/[&<>"']/g, m => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  }[m]));
+}
+
+function flattenForCSV(d) {
+  return {
+    participant_id: d.participant_id,
+    condition: d.condition,
+    DV_total_items: d.DV_total_items,
+    DV_variety_index: d.DV_variety_index,
+    DV_repeated_units: d.DV_repeated_units,
+    behavior_scroll_px: d.behavior_scroll_px,
+    behavior_scroll_ratio: d.behavior_scroll_ratio,
+    behavior_unique_product_views: d.behavior_unique_product_views,
+    behavior_unique_hovered_products: d.behavior_unique_hovered_products,
+    behavior_total_hover_count: d.behavior_total_hover_count,
+    behavior_total_hover_ms: d.behavior_total_hover_ms,
+
+    browse_enjoy_1: d.browse_enjoy_1,
+    browse_enjoy_2: d.browse_enjoy_2,
+    browse_enjoy_3: d.browse_enjoy_3,
+    browse_enjoy_4: d.browse_enjoy_4,
+    demo_gender: d.demo_gender,
+    demo_age: d.demo_age,
+    shopping_time_sec: d.shopping_time_sec,
+    total_time_sec: d.total_time_sec,
+    selected_product_ids: d.selected_products.map(x => x.product_id).join("|"),
+    selected_positions: d.selected_products.map(x => x.display_position).join("|"),
+    selected_quantities: d.selected_products.map(x => x.quantity).join("|"),
+    selected_families: d.selected_products.map(x => x.family_id).join("|"),
+    finished_at_iso: d.finished_at_iso
+  };
+}
+
+function downloadJSON() {
+  const blob = new Blob([JSON.stringify(window._lastData, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "reveal_mode_session.json";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+function downloadCSV() {
+  const flat = flattenForCSV(window._lastData);
+  const headers = Object.keys(flat);
+  const values = headers.map(h => `"${String(flat[h] ?? "").replace(/"/g, '""')}"`);
+  const csv = headers.join(",") + "\n" + values.join(",");
+  const blob = new Blob([csv], { type: "text/csv" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = "reveal_mode_summary.csv";
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+// --- Carousel functions for no-hover condition ---
+window.changeSlide = function(btn, direction) {
+  const container = btn.closest('.carousel-container');
+  if (!container) return;
+  const slides = container.querySelectorAll('.carousel-slide');
+  const dots = container.querySelectorAll('.carousel-dot');
+  let current = parseInt(container.dataset.current) || 0;
+  let next = current + direction;
+  
+  if (next < 0) next = slides.length - 1;
+  if (next >= slides.length) next = 0;
+  
+  goToSlide(container, next);
+};
+
+window.goToSlide = function(container, index) {
+  if (!container) return;
+  const slides = container.querySelectorAll('.carousel-slide');
+  const dots = container.querySelectorAll('.carousel-dot');
+  
+  slides.forEach((slide, i) => {
+    slide.classList.toggle('active', i === index);
+  });
+  dots.forEach((dot, i) => {
+    dot.classList.toggle('active', i === index);
+  });
+  if (Number(container.dataset.current) !== index) {
+    logEvent("image_toggle", { product_id: container.dataset.productId, alternate: index === 1 });
+  }
+  container.dataset.current = index;
+};
+
+</script>
+</body>
+</html>
